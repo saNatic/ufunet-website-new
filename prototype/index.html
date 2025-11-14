@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会务管理+大屏互动系统 - 产品原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 0 5%;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2C3E50;
+        }
+
+        .logo span {
+            color: #2196F3;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+            color: #666;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-item:hover {
+            color: #2196F3;
+        }
+
+        .nav-item.has-dropdown:after {
+            content: '▼';
+            margin-left: 6px;
+            font-size: 10px;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: -20px;
+            margin-top: 12px;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            padding: 16px 0;
+            min-width: 240px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            padding: 12px 24px;
+            color: #333;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f5f5;
+            color: #2196F3;
+        }
+
+        .dropdown-item-desc {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .lang-switch {
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .login-link {
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .login-link:hover {
+            color: #2196F3;
+        }
+
+        /* Banner导航图 */
+        .top-banner {
+            margin-top: 70px;
+            height: 60px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            animation: slideIn 1s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .banner-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .banner-icon {
+            font-size: 20px;
+        }
+
+        .banner-text {
+            opacity: 0.95;
+        }
+
+        .banner-highlight {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #2C3E50;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #2C3E50;
+            border: 1px solid #2C3E50;
+        }
+
+        .btn-secondary:hover {
+            background: #2C3E50;
+            color: #fff;
+        }
+
+        /* Hero区域 */
+        .hero {
+            padding: 80px 5% 60px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 42px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 32px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .stat-item {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .stat-number {
+            color: #2196F3;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .hero-cta {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 50px;
+        }
+
+        .hero-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 40px;
+        }
+
+        .hero-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .hero-card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #2C3E50;
+        }
+
+        .hero-card-features {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.8;
+        }
+
+        .hero-card-demo {
+            height: 180px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .hero-value {
+            margin-top: 40px;
+            padding: 24px;
+            background: rgba(33, 150, 243, 0.05);
+            border-radius: 8px;
+            color: #2196F3;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* 核心优势区域 */
+        .advantages {
+            padding: 80px 5%;
+            background: #fff;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 60px;
+        }
+
+        .advantages-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+        }
+
+        .advantage-card {
+            text-align: center;
+            padding: 32px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .advantage-card:hover {
+            background: #f5f7fa;
+            transform: translateY(-4px);
+        }
+
+        .advantage-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 32px;
+        }
+
+        .advantage-card:nth-child(2) .advantage-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .advantage-card:nth-child(3) .advantage-icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .advantage-card:nth-child(4) .advantage-icon {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .advantage-card:nth-child(5) .advantage-icon {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .advantage-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 12px;
+        }
+
+        .advantage-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* 功能展示区域 */
+        .features {
+            padding: 80px 5%;
+            background: #f5f7fa;
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-section {
+            margin-bottom: 60px;
+        }
+
+        .feature-section-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2C3E50;
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #2196F3;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .feature-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .feature-grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .feature-card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .feature-card-demo {
+            height: 120px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .feature-card-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .features-cta {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        /* 场景解决方案 */
+        .scenarios {
+            padding: 80px 5%;
+            background: #fff;
+        }
+
+        .scenario-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .scenario-tab {
+            padding: 12px 32px;
+            border-radius: 24px;
+            background: #f5f7fa;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .scenario-tab.active {
+            background: #2196F3;
+            color: #fff;
+        }
+
+        .scenario-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .scenario-content.active {
+            display: block;
+        }
+
+        .scenario-image {
+            height: 400px;
+            background: #f5f7fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            margin-bottom: 32px;
+        }
+
+        .scenario-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 16px;
+        }
+
+        .scenario-subtitle {
+            font-size: 18px;
+            color: #2196F3;
+            margin-bottom: 32px;
+        }
+
+        .scenario-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .scenario-feature-item {
+            padding: 16px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .scenario-feature-item:before {
+            content: '✓';
+            color: #43e97b;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .scenario-use-cases {
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            margin-bottom: 32px;
+        }
+
+        .scenario-use-cases-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .scenario-use-cases-list {
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .scenario-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        /* 页脚导航 */
+        .footer-nav {
+            padding: 40px 5%;
+            background: #2C3E50;
+            color: #fff;
+            text-align: center;
+        }
+
+        .footer-nav-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .page-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 20px;
+        }
+
+        .page-link {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .page-link:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .footer-note {
+            font-size: 14px;
+            color: #bbb;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span>产品名称</span> 会务互动系统
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">首页</li>
+                <li class="nav-item has-dropdown">
+                    解决方案
+                    <div class="dropdown">
+                        <div class="dropdown-item">
+                            <div>企业会务解决方案</div>
+                            <div class="dropdown-item-desc">会务管理为主 + 互动增强</div>
+                        </div>
+                        <div class="dropdown-item">
+                            <div>活动营销解决方案</div>
+                            <div class="dropdown-item-desc">大屏互动为主 + 数据管理</div>
+                        </div>
+                        <div class="dropdown-item">
+                            <div>婚礼庆典解决方案</div>
+                            <div class="dropdown-item-desc">浪漫互动为主 + 签到票务</div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item">产品功能</li>
+                <li class="nav-item">成功案例</li>
+                <li class="nav-item">价格方案</li>
+            </ul>
+            <div class="nav-actions">
+                <span class="lang-switch">中/EN ▼</span>
+                <span style="color: #999;">|</span>
+                <a href="#" class="login-link">登录/注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner导航图 -->
+    <section class="top-banner">
+        <div class="banner-content">
+            <div class="banner-item">
+                <span class="banner-icon">🎉</span>
+                <span class="banner-text">服务 <span class="banner-highlight">10,000+</span> 企业客户</span>
+            </div>
+            <div class="banner-item">
+                <span class="banner-icon">✨</span>
+                <span class="banner-text">覆盖 <span class="banner-highlight">50万+</span> 场活动</span>
+            </div>
+            <div class="banner-item">
+                <span class="banner-icon">💯</span>
+                <span class="banner-text"><span class="banner-highlight">99.9%</span> 客户满意度</span>
+            </div>
+            <div class="banner-item">
+                <span class="banner-icon">⚡</span>
+                <span class="banner-text">支持 <span class="banner-highlight">万人级</span> 并发</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hero区域 -->
+    <section class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">专业会务管理 + 精彩现场互动</h1>
+            <p class="hero-subtitle">一站式活动解决方案</p>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    服务 <span class="stat-number">10,000+</span> 企业
+                </div>
+                <div class="stat-item">
+                    覆盖 <span class="stat-number">50万+</span> 场活动
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">99.9%</span> 客户满意度
+                </div>
+            </div>
+
+            <div class="hero-cta">
+                <button class="btn btn-primary" style="padding: 14px 40px; font-size: 16px;">免费试用</button>
+                <button class="btn btn-secondary" style="padding: 14px 40px; font-size: 16px;">观看演示视频 ▶</button>
+            </div>
+
+            <div class="hero-cards">
+                <div class="hero-card">
+                    <h3 class="hero-card-title">会务管理系统</h3>
+                    <p class="hero-card-features">投票 · 票务 · 评分 · 统计</p>
+                    <div class="hero-card-demo">
+                        [会务管理演示动图]<br>
+                        投票、票务、评分功能展示
+                    </div>
+                </div>
+                <div class="hero-card">
+                    <h3 class="hero-card-title">大屏互动系统</h3>
+                    <p class="hero-card-features">抽奖 · 游戏 · 签到 · 弹幕</p>
+                    <div class="hero-card-demo">
+                        [大屏互动演示动图]<br>
+                        抽奖、签到墙、弹幕互动展示
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-value">
+                灵活组合 · 按需定制 · 模块化部署
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心优势区域 -->
+    <section class="advantages">
+        <h2 class="section-title">为什么选择我们的一体化解决方案？</h2>
+        <div class="advantages-grid">
+            <div class="advantage-card">
+                <div class="advantage-icon">🎯</div>
+                <h3 class="advantage-title">多种互动玩法</h3>
+                <p class="advantage-desc">抽奖互动、现场互动、趣味游戏等20+功能模块，活跃现场气氛</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">🧩</div>
+                <h3 class="advantage-title">模块化组合</h3>
+                <p class="advantage-desc">投票、票务、评分、抽奖、游戏等功能，按需选择灵活组合</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">⚙️</div>
+                <h3 class="advantage-title">专业级会务</h3>
+                <p class="advantage-desc">投票系统、票务管理、评分系统，满足专业会务需求</p>
+            </div>
+            <div class="advantage-card">
+                <div class="advantage-icon">🔒</div>
+                <h3 class="advantage-title">数据安全</h3>
+                <p class="advantage-desc">云端备份，数据永不丢失，支持名单导入导出</p>
+            </div>
+            <div class="advantage-card" style="grid-column: 2 / 4;">
+                <div class="advantage-icon">⚡</div>
+                <h3 class="advantage-title">万人级并发</h3>
+                <p class="advantage-desc">支持10000+人同时在线，负载均衡，万人不卡顿，稳定可靠</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能展示区域 -->
+    <section class="features">
+        <div class="features-container">
+            <h2 class="section-title">全方位功能模块，灵活组合使用</h2>
+
+            <!-- 会务管理系统 -->
+            <div class="feature-section">
+                <h3 class="feature-section-title">━━━━━ 会务管理系统 ━━━━━</h3>
+                <div class="feature-grid-3">
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">投票系统</h4>
+                        <div class="feature-card-demo">[投票系统示意图]</div>
+                        <p class="feature-card-desc">多种投票模式<br>实时统计展示</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">票务管理</h4>
+                        <div class="feature-card-demo">[票务管理示意图]</div>
+                        <p class="feature-card-desc">电子票据生成<br>扫码验票入场</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">评分系统</h4>
+                        <div class="feature-card-demo">[评分系统示意图]</div>
+                        <p class="feature-card-desc">多维度评分<br>实时排行榜</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 大屏互动系统 -->
+            <div class="feature-section">
+                <h3 class="feature-section-title">━━━━━ 大屏互动系统 ━━━━━</h3>
+                <div class="feature-grid-5">
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">滚动抽奖</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">摇一摇</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">3D签到墙</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">弹幕上墙</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">红包雨</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                </div>
+                <div class="feature-grid-5">
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">九宫格</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">转盘抽奖</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">摇一摇赛马</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">照片墙</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                    <div class="feature-card">
+                        <h4 class="feature-card-title">投票评选</h4>
+                        <div class="feature-card-demo">[动图]</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-cta">
+                <button class="btn btn-primary" style="padding: 12px 48px;">查看全部功能</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 场景化解决方案 -->
+    <section class="scenarios">
+        <h2 class="section-title">为不同场景提供最佳功能组合</h2>
+
+        <div class="scenario-tabs">
+            <div class="scenario-tab active" onclick="showScenario('enterprise')">企业会务</div>
+            <div class="scenario-tab" onclick="showScenario('marketing')">活动营销</div>
+            <div class="scenario-tab" onclick="showScenario('wedding')">婚礼庆典</div>
+        </div>
+
+        <!-- 企业会务场景 -->
+        <div class="scenario-content active" id="scenario-enterprise">
+            <div class="scenario-image">[企业会务场景实景图/插画]</div>
+            <h3 class="scenario-title">企业会务解决方案</h3>
+            <p class="scenario-subtitle">会务管理 + 互动增强 = 专业高效的会议体验</p>
+
+            <div class="scenario-features">
+                <div class="scenario-feature-item">票务管理：扫码签到，智能验票</div>
+                <div class="scenario-feature-item">投票系统：方案表决，实时统计</div>
+                <div class="scenario-feature-item">评分系统：嘉宾评分，排行公示</div>
+                <div class="scenario-feature-item">大屏互动：抽奖游戏，活跃气氛</div>
+                <div class="scenario-feature-item">数据统计：参会分析，效果评估</div>
+            </div>
+
+            <div class="scenario-use-cases">
+                <div class="scenario-use-cases-title">典型场景：</div>
+                <div class="scenario-use-cases-list">
+                    企业年会、季度会议、培训大会、论坛峰会、股东大会
+                </div>
+            </div>
+
+            <div class="scenario-cta">
+                <button class="btn btn-secondary">查看详情</button>
+                <button class="btn btn-primary">免费试用</button>
+            </div>
+        </div>
+
+        <!-- 活动营销场景 -->
+        <div class="scenario-content" id="scenario-marketing">
+            <div class="scenario-image">[活动营销场景实景图/插画]</div>
+            <h3 class="scenario-title">活动营销解决方案</h3>
+            <p class="scenario-subtitle">大屏互动 + 数据管理 = 火爆的营销活动</p>
+
+            <div class="scenario-features">
+                <div class="scenario-feature-item">抽奖互动：滚动抽奖、摇一摇、九宫格、转盘</div>
+                <div class="scenario-feature-item">趣味游戏：摇一摇赛马、数钱游戏、猜拳大战</div>
+                <div class="scenario-feature-item">签到展示：3D签到墙、照片墙、实时展示</div>
+                <div class="scenario-feature-item">投票评选：产品评选、人气投票、排行榜</div>
+                <div class="scenario-feature-item">数据收集：用户信息、互动数据、效果统计</div>
+            </div>
+
+            <div class="scenario-use-cases">
+                <div class="scenario-use-cases-title">典型场景：</div>
+                <div class="scenario-use-cases-list">
+                    商场促销、品牌发布会、新品推广、展会活动、地产开盘
+                </div>
+            </div>
+
+            <div class="scenario-cta">
+                <button class="btn btn-secondary">查看详情</button>
+                <button class="btn btn-primary">免费试用</button>
+            </div>
+        </div>
+
+        <!-- 婚礼庆典场景 -->
+        <div class="scenario-content" id="scenario-wedding">
+            <div class="scenario-image" style="background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);">
+                [婚礼庆典场景实景图 - 温馨浪漫风格] 💖
+            </div>
+            <h3 class="scenario-title">婚礼庆典解决方案</h3>
+            <p class="scenario-subtitle">浪漫互动 + 美好记录 = 难忘的婚礼回忆</p>
+
+            <div class="scenario-features">
+                <div class="scenario-feature-item">婚礼签到：浪漫签到墙、宾客头像展示</div>
+                <div class="scenario-feature-item">照片互动：照片上墙、实时展示、祝福留言</div>
+                <div class="scenario-feature-item">弹幕祝福：宾客祝福、大屏展示、温馨互动</div>
+                <div class="scenario-feature-item">婚礼游戏：抽捧花、猜新人、互动问答</div>
+                <div class="scenario-feature-item">爱情故事：时间轴展示、恋爱历程、甜蜜回忆</div>
+            </div>
+
+            <div class="scenario-use-cases">
+                <div class="scenario-use-cases-title">典型场景：</div>
+                <div class="scenario-use-cases-list">
+                    婚礼仪式、婚宴派对、求婚现场、婚庆公司服务
+                </div>
+            </div>
+
+            <div class="scenario-cta">
+                <button class="btn btn-secondary">查看详情</button>
+                <button class="btn btn-primary">免费试用</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚导航 -->
+    <footer class="footer-nav">
+        <h3 class="footer-nav-title">查看更多页面原型</h3>
+        <div class="page-links">
+            <a href="index.html" class="page-link">首页原型</a>
+            <a href="enterprise.html" class="page-link">企业会务方案</a>
+            <a href="marketing.html" class="page-link">活动营销方案</a>
+            <a href="wedding.html" class="page-link">婚礼庆典方案</a>
+            <a href="features.html" class="page-link">产品功能详情</a>
+        </div>
+        <p class="footer-note">
+            这是产品原型演示，用于需求确认和设计讨论<br>
+            📄 配套PRD文档：PRD-大屏互动抽奖软件官网.md
+        </p>
+    </footer>
+
+    <script>
+        function showScenario(scenarioId) {
+            // 隐藏所有场景
+            document.querySelectorAll('.scenario-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.scenario-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中场景
+            document.getElementById('scenario-' + scenarioId).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
